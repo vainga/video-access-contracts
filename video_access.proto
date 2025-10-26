@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package videoaccess.v1;
+
+option csharp_namespace = "VideoAccess.Contracts";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
+
+message ErrorMessage {
+  string code = 1;
+  string message = 2;
+}
+
+enum VideoProcessingStatus {
+  CREATED = 0;
+  PROCESSING = 1;
+  SUCCESS = 2;
+  FAILED = 3;
+}
+
+message VideoIdsMessage {
+  repeated string video_ids = 1;
+}
+
+message UploadVideoRequest {
+  string video_id = 1;
+  string file_name = 2;
+  string user_id = 3;
+  int64 file_size = 4;
+  string file_path = 5;
+  VideoProcessingStatus status = 6;
+}
+
+message UploadVideoResponse {
+  oneof result {
+    bool ok = 1;
+    ErrorMessage error = 2;
+  }
+}
+
+message UpdateVideoRequest {
+  string video_id = 1;
+  VideoProcessingStatus status = 2;
+  string error_message = 3;
+}
+
+message UpdateVideoResponse {
+  oneof result {
+    bool ok = 1;
+    ErrorMessage error = 2;
+  }
+}
+
+message DeleteVideoRequest {
+  string video_id = 1;
+}
+
+message DeleteVideoResponse {
+  oneof result {
+    bool ok = 1;
+    ErrorMessage error = 2;
+  }
+}
+
+message GetVideoRequest {
+  string video_id = 1;
+}
+
+message GetVideoResponse {
+  oneof result {
+    string storage_url = 1;
+    VideoProcessingStatus status = 2;
+    ErrorMessage error = 3;
+  }
+}
+
+message ListVideosRequest {
+  string user_id = 1;
+}
+
+message ListVideosResponse {
+  oneof result {
+    VideoIdsMessage videos = 1;
+    ErrorMessage error = 2;
+  }
+}
+
+service VideosAccessService {
+
+  rpc UploadVideo (UploadVideoRequest) returns (UploadVideoResponse) {
+    option (google.api.http) = {
+      post: "/api/videos/upload"
+      body: "*"
+    };
+  }
+
+  rpc GetVideo (GetVideoRequest) returns (GetVideoResponse) {
+    option (google.api.http) = {
+      get: "/api/videos/{video_id}"
+    };
+  }
+
+  rpc ListVideos (ListVideosRequest) returns (ListVideosResponse) {
+    option (google.api.http) = {
+      get: "/api/videos/{user_id}"
+    };
+  }
+
+  rpc DeleteVideo (DeleteVideoRequest) returns (DeleteVideoResponse) {
+    option (google.api.http) = {
+      delete: "/api/videos/{video_id}"
+    };
+  }
+
+  rpc UpdateVideo(UpdateVideoRequest) returns (UpdateVideoResponse) {
+    option (google.api.http) = {
+      put: "/api/videos/{video_id}"
+      body: "*"
+    };
+  }
+}
