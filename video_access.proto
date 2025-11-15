@@ -18,6 +18,17 @@ enum VideoProcessingStatus {
   PROCESSING = 1;
   SUCCESS = 2;
   FAILED = 3;
+  DELETED = 4;
+}
+
+message VideoMessage
+{
+  string video_id = 1;
+  string file_name = 2;
+  string user_id = 3;
+  int64 file_size = 4;
+  string file_path = 5;
+  VideoProcessingStatus status = 6;
 }
 
 message VideoIdsMessage {
@@ -25,12 +36,7 @@ message VideoIdsMessage {
 }
 
 message UploadVideoRequest {
-  string video_id = 1;
-  string file_name = 2;
-  string user_id = 3;
-  int64 file_size = 4;
-  string file_path = 5;
-  VideoProcessingStatus status = 6;
+    VideoMessage video = 1;
 }
 
 message UploadVideoResponse {
@@ -70,9 +76,8 @@ message GetVideoRequest {
 
 message GetVideoResponse {
   oneof result {
-    string storage_url = 1;
-    VideoProcessingStatus status = 2;
-    ErrorMessage error = 3;
+    VideoMessage video = 1;
+    ErrorMessage error = 2;
   }
 }
 
@@ -102,11 +107,11 @@ service VideosAccessService {
     };
   }
 
-  rpc ListVideos (ListVideosRequest) returns (ListVideosResponse) {
-    option (google.api.http) = {
-      get: "/api/videos/{user_id}"
-    };
-  }
+    rpc ListVideos (ListVideosRequest) returns (ListVideosResponse) {
+      option (google.api.http) = {
+        get: "/api/users/{user_id}/videos"
+      };
+    }
 
   rpc DeleteVideo (DeleteVideoRequest) returns (DeleteVideoResponse) {
     option (google.api.http) = {
